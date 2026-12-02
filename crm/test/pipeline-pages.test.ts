@@ -142,7 +142,7 @@ describe('Lead detail /leads/$id', () => {
     expect(tabs(html)).toEqual([
       { label: 'Homeowner', state: 'active' },
       { label: 'Activities', state: 'inactive' },
-      { label: 'Estimate', state: 'inactive' },
+      { label: 'Online estimate', state: 'inactive' },
       { label: 'Quote', state: 'inactive' },
       { label: 'Photos', state: 'inactive' },
     ])

@@ -118,12 +118,12 @@ export function PhotoUploader({
   return (
     <Shell title={title}>
       {/* Two buttons because a web page cannot open the phone's full Camera app: "Take a photo" goes straight to the
-          camera (one shot, then back here); "Choose from camera roll" picks many at once, e.g. shots taken in the
+          camera (one shot, then back here; on a computer it opens a file picker, so it takes many too); "Choose from camera roll" picks many at once, e.g. shots taken in the
           Camera app. */}
       <label className="flex min-h-32 w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-3xl bg-brand px-6 py-6 text-2xl font-semibold text-brand-foreground shadow-lg active:scale-[0.99]">
         <Camera className="size-11" aria-hidden />
         Take a photo
-        <input type="file" accept="image/*" capture="environment" className="sr-only" onChange={(e) => add(e.target)} />
+        <input type="file" accept="image/*" capture="environment" multiple className="sr-only" onChange={(e) => add(e.target)} />
       </label>
       <label className="flex min-h-20 w-full cursor-pointer items-center justify-center gap-3 rounded-3xl border-2 border-brand bg-card px-6 text-xl font-semibold text-brand active:scale-[0.99]">
         <Images className="size-7" aria-hidden />

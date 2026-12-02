@@ -319,7 +319,7 @@ function LeadDetail() {
               Activities
             </TabsTrigger>
             <TabsTrigger variant="line" value="estimate">
-              Estimate
+              Online estimate
             </TabsTrigger>
             <TabsTrigger variant="line" value="quote">
               Quote
