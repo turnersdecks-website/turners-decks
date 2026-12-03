@@ -85,6 +85,12 @@ _Avoid_: Task, reminder
 **Quote**:
 A formal priced proposal sent after the free on-site estimate. Staff move the Lead to `quoted` once it is sent.
 
+**Quote page**:
+A Lead's Quote as a private web page (`/q/<token>` on the CRM): scope, price, payment schedule, before photos and
+AI mocks, and an Accept button. The link is the only credential. Accepting notes it on the Lead and texts and emails
+Staff; it does not move the Lead. Staff make and update it with the MCP tool `save_quote_page`.
+_Avoid_: proposal page, estimate page
+
 **Quote file**:
 A file Staff upload on a Lead's Quote tab, one slot per kind. Replacing or removing a file keeps the old one in
 storage.

@@ -53,6 +53,8 @@ export const JOB_KINDS: Record<string, JobKind> = {
   // Account setup link for a newly added Staff member (Pine & Gable's Team screen, not in v1; src/lib/auth.ts keeps
   // the staffSetup path for it); same shape as a reset.
   staff_setup: { render: async (p: Email) => (p?.to ? p : null), sensitive: true },
+  // A business email to Staff, frozen at enqueue and sent as-is (e.g. a Quote page accepted, quote-pages.server.ts).
+  staff_email: { render: async (p: Email) => (p?.to ? p : null) },
 
   owner_alert: {
     async render(payload: LeadJobPayload, { db, env }) {

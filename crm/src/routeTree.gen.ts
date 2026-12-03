@@ -32,6 +32,7 @@ import { Route as ApiLeadFilesRouteImport } from './routes/api/lead-files'
 import { Route as ApiPhotosRouteImport } from './routes/api/photos'
 import { Route as HomeDeviceRouteImport } from './routes/home.$device'
 import { Route as PTokenRouteImport } from './routes/p.$token'
+import { Route as QTokenRouteImport } from './routes/q.$token'
 import { Route as StaffCustomersIdRouteImport } from './routes/_staff/customers_.$id'
 import { Route as StaffJobsIdRouteImport } from './routes/_staff/jobs_.$id'
 import { Route as StaffLeadsIdRouteImport } from './routes/_staff/leads_.$id'
@@ -48,6 +49,7 @@ import { Route as ApiQboConnectRouteImport } from './routes/api/qbo/connect'
 import { Route as HpDeviceLinkIdRouteImport } from './routes/hp.$device.$linkId'
 import { Route as ApiPublicPhotosIdRouteImport } from './routes/api/public/photos.$id'
 import { Route as ApiPublicPhotosDoneRouteImport } from './routes/api/public/photos.done'
+import { Route as ApiPublicQuotePhotosIdRouteImport } from './routes/api/public/quote-photos.$id'
 
 const StaffRoute = StaffRouteImport.update({
   id: '/_staff',
@@ -163,6 +165,11 @@ const PTokenRoute = PTokenRouteImport.update({
   path: '/p/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
+const QTokenRoute = QTokenRouteImport.update({
+  id: '/q/$token',
+  path: '/q/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const StaffCustomersIdRoute = StaffCustomersIdRouteImport.update({
   id: '/customers_/$id',
   path: '/customers/$id',
@@ -243,6 +250,11 @@ const ApiPublicPhotosDoneRoute = ApiPublicPhotosDoneRouteImport.update({
   path: '/done',
   getParentRoute: () => ApiPublicPhotosRoute,
 } as any)
+const ApiPublicQuotePhotosIdRoute = ApiPublicQuotePhotosIdRouteImport.update({
+  id: '/api/public/quote-photos/$id',
+  path: '/api/public/quote-photos/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof StaffIndexRoute
@@ -267,6 +279,7 @@ export interface FileRoutesByFullPath {
   '/api/photos': typeof ApiPhotosRouteWithChildren
   '/home/$device': typeof HomeDeviceRoute
   '/p/$token': typeof PTokenRoute
+  '/q/$token': typeof QTokenRoute
   '/customers/$id': typeof StaffCustomersIdRoute
   '/jobs/$id': typeof StaffJobsIdRoute
   '/leads/$id': typeof StaffLeadsIdRoute
@@ -283,6 +296,7 @@ export interface FileRoutesByFullPath {
   '/hp/$device/$linkId': typeof HpDeviceLinkIdRoute
   '/api/public/photos/$id': typeof ApiPublicPhotosIdRoute
   '/api/public/photos/done': typeof ApiPublicPhotosDoneRoute
+  '/api/public/quote-photos/$id': typeof ApiPublicQuotePhotosIdRoute
 }
 export interface FileRoutesByTo {
   '/forgot-password': typeof ForgotPasswordRoute
@@ -306,6 +320,7 @@ export interface FileRoutesByTo {
   '/api/photos': typeof ApiPhotosRouteWithChildren
   '/home/$device': typeof HomeDeviceRoute
   '/p/$token': typeof PTokenRoute
+  '/q/$token': typeof QTokenRoute
   '/': typeof StaffIndexRoute
   '/customers/$id': typeof StaffCustomersIdRoute
   '/jobs/$id': typeof StaffJobsIdRoute
@@ -323,6 +338,7 @@ export interface FileRoutesByTo {
   '/hp/$device/$linkId': typeof HpDeviceLinkIdRoute
   '/api/public/photos/$id': typeof ApiPublicPhotosIdRoute
   '/api/public/photos/done': typeof ApiPublicPhotosDoneRoute
+  '/api/public/quote-photos/$id': typeof ApiPublicQuotePhotosIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -348,6 +364,7 @@ export interface FileRoutesById {
   '/api/photos': typeof ApiPhotosRouteWithChildren
   '/home/$device': typeof HomeDeviceRoute
   '/p/$token': typeof PTokenRoute
+  '/q/$token': typeof QTokenRoute
   '/_staff/': typeof StaffIndexRoute
   '/_staff/customers_/$id': typeof StaffCustomersIdRoute
   '/_staff/jobs_/$id': typeof StaffJobsIdRoute
@@ -365,6 +382,7 @@ export interface FileRoutesById {
   '/hp/$device/$linkId': typeof HpDeviceLinkIdRoute
   '/api/public/photos/$id': typeof ApiPublicPhotosIdRoute
   '/api/public/photos/done': typeof ApiPublicPhotosDoneRoute
+  '/api/public/quote-photos/$id': typeof ApiPublicQuotePhotosIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -391,6 +409,7 @@ export interface FileRouteTypes {
     | '/api/photos'
     | '/home/$device'
     | '/p/$token'
+    | '/q/$token'
     | '/customers/$id'
     | '/jobs/$id'
     | '/leads/$id'
@@ -407,6 +426,7 @@ export interface FileRouteTypes {
     | '/hp/$device/$linkId'
     | '/api/public/photos/$id'
     | '/api/public/photos/done'
+    | '/api/public/quote-photos/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/forgot-password'
@@ -430,6 +450,7 @@ export interface FileRouteTypes {
     | '/api/photos'
     | '/home/$device'
     | '/p/$token'
+    | '/q/$token'
     | '/'
     | '/customers/$id'
     | '/jobs/$id'
@@ -447,6 +468,7 @@ export interface FileRouteTypes {
     | '/hp/$device/$linkId'
     | '/api/public/photos/$id'
     | '/api/public/photos/done'
+    | '/api/public/quote-photos/$id'
   id:
     | '__root__'
     | '/_staff'
@@ -471,6 +493,7 @@ export interface FileRouteTypes {
     | '/api/photos'
     | '/home/$device'
     | '/p/$token'
+    | '/q/$token'
     | '/_staff/'
     | '/_staff/customers_/$id'
     | '/_staff/jobs_/$id'
@@ -488,6 +511,7 @@ export interface FileRouteTypes {
     | '/hp/$device/$linkId'
     | '/api/public/photos/$id'
     | '/api/public/photos/done'
+    | '/api/public/quote-photos/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -501,6 +525,7 @@ export interface RootRouteChildren {
   ApiPhotosRoute: typeof ApiPhotosRouteWithChildren
   HomeDeviceRoute: typeof HomeDeviceRoute
   PTokenRoute: typeof PTokenRoute
+  QTokenRoute: typeof QTokenRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiPublicEstimatorRoute: typeof ApiPublicEstimatorRoute
   ApiPublicIntakeRoute: typeof ApiPublicIntakeRoute
@@ -509,6 +534,7 @@ export interface RootRouteChildren {
   ApiQboCallbackRoute: typeof ApiQboCallbackRoute
   ApiQboConnectRoute: typeof ApiQboConnectRoute
   HpDeviceLinkIdRoute: typeof HpDeviceLinkIdRoute
+  ApiPublicQuotePhotosIdRoute: typeof ApiPublicQuotePhotosIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -674,6 +700,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/q/$token': {
+      id: '/q/$token'
+      path: '/q/$token'
+      fullPath: '/q/$token'
+      preLoaderRoute: typeof QTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_staff/customers_/$id': {
       id: '/_staff/customers_/$id'
       path: '/customers/$id'
@@ -786,6 +819,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicPhotosDoneRouteImport
       parentRoute: typeof ApiPublicPhotosRoute
     }
+    '/api/public/quote-photos/$id': {
+      id: '/api/public/quote-photos/$id'
+      path: '/api/public/quote-photos/$id'
+      fullPath: '/api/public/quote-photos/$id'
+      preLoaderRoute: typeof ApiPublicQuotePhotosIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -880,6 +920,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPhotosRoute: ApiPhotosRouteWithChildren,
   HomeDeviceRoute: HomeDeviceRoute,
   PTokenRoute: PTokenRoute,
+  QTokenRoute: QTokenRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiPublicEstimatorRoute: ApiPublicEstimatorRoute,
   ApiPublicIntakeRoute: ApiPublicIntakeRoute,
@@ -888,6 +929,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiQboCallbackRoute: ApiQboCallbackRoute,
   ApiQboConnectRoute: ApiQboConnectRoute,
   HpDeviceLinkIdRoute: HpDeviceLinkIdRoute,
+  ApiPublicQuotePhotosIdRoute: ApiPublicQuotePhotosIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
