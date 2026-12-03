@@ -2,7 +2,7 @@ import { SELF, env } from 'cloudflare:test'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { getDb } from '#/db/client'
 import { acceptQuote, getQuotePage } from '#/lib/quote-pages.functions'
-import { acceptQuotePage, listQuotePages, revokeQuotePage, saveQuotePage } from '#/lib/quote-pages.server'
+import { acceptQuotePage, isPreviewBot, listQuotePages, recordQuoteView, revokeQuotePage, saveQuotePage } from '#/lib/quote-pages.server'
 import { insertLead } from './lead-helpers'
 import { BASE, callServerFn, serverFnResult, signedInStaff } from './staff'
 
@@ -153,5 +153,51 @@ describe('accepting', () => {
     expect(await serverFnResult(await callServerFn(acceptQuote, undefined, { t, name: ' ' }))).toEqual({ ok: false, reason: 'name' })
     expect(await serverFnResult(await callServerFn(acceptQuote, undefined, { t, name: 'Hannah Homeowner' }))).toMatchObject({ ok: true })
     expect(await serverFnResult(await callServerFn(getQuotePage, undefined, { t }))).toMatchObject({ acceptedName: 'Hannah Homeowner' })
+  })
+})
+
+describe('opening the page', () => {
+  const BROWSER = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1'
+
+  it("counts the Homeowner's opens, and the first one notes it on the Lead and texts Staff once", async () => {
+    const leadId = await insertLead({ firstName: 'Leslie', lastName: 'Powell' })
+    const saved = await saveQuotePage(db(), { leadId, content: content() }, await staffId(), BASE)
+    await env.DB.prepare(
+      `INSERT OR REPLACE INTO quo_connection (id, phone_number_id, phone_number_e164, webhook_id, signing_secret, connected_at) VALUES (1, 'PN1', '+14849393325', '42', 'whsec_x', ?)`,
+    )
+      .bind(Date.now())
+      .run()
+    await env.DB.prepare("UPDATE company_settings SET texting_enabled = 1, new_lead_text_to = '+14845550101' WHERE id = 1").run()
+    const quoEnv = { ...env, QUO_API_KEY: 'quo_test' }
+
+    expect(await recordQuoteView(db(), quoEnv, saved.id)).toHaveLength(1)
+    expect(await recordQuoteView(db(), quoEnv, saved.id)).toHaveLength(0)
+
+    const [page] = await listQuotePages(db(), leadId, BASE)
+    expect(page.viewCount).toBe(2)
+    expect(page.firstViewedAt).not.toBeNull()
+    const texts = await env.DB.prepare('SELECT payload_json FROM notification_jobs WHERE substr(dedupe_key, 1, ?) = ?').bind(`quote_viewed:${saved.id}:`.length, `quote_viewed:${saved.id}:`).all<{ payload_json: string }>()
+    expect(texts.results.map((t) => JSON.parse(t.payload_json).content)).toEqual([expect.stringContaining('Leslie Powell just opened their estimate')])
+    const notes = await env.DB.prepare("SELECT count(*) AS n FROM lead_activity WHERE lead_id = ? AND body LIKE 'Opened their estimate%'").bind(leadId).first<number>('n')
+    expect(notes).toBe(1)
+    await env.DB.prepare('DELETE FROM quo_connection').run()
+  })
+
+  it('does not count signed-in Staff or link-preview bots, but counts a phone browser', async () => {
+    const leadId = await insertLead()
+    const saved = await saveQuotePage(db(), { leadId, content: content() }, await staffId(), BASE)
+    const { cookie } = await signedInStaff()
+    await SELF.fetch(saved.url, { headers: { 'user-agent': BROWSER, cookie } })
+    await SELF.fetch(saved.url, { headers: { 'user-agent': 'Slackbot-LinkExpanding 1.0' } })
+    expect((await listQuotePages(db(), leadId, BASE))[0].viewCount).toBe(0)
+
+    await SELF.fetch(saved.url, { headers: { 'user-agent': BROWSER } })
+    expect((await listQuotePages(db(), leadId, BASE))[0].viewCount).toBe(1)
+  })
+
+  it('tells preview bots from browsers', () => {
+    expect(isPreviewBot(null)).toBe(true)
+    expect(isPreviewBot('facebookexternalhit/1.1')).toBe(true)
+    expect(isPreviewBot(BROWSER)).toBe(false)
   })
 })

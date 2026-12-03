@@ -1,4 +1,4 @@
-import { and, eq, isNull } from 'drizzle-orm'
+import { and, eq, isNull, sql } from 'drizzle-orm'
 import { z } from 'zod'
 import { getDb } from '#/db/client'
 import { companySettings, leadActivity, leads, photos, quotePages } from '#/db/schema'
@@ -106,7 +106,9 @@ export async function listQuotePages(db: Db, leadId: string, baseUrl: string) {
         revokedAt: r.revokedAt,
         acceptedAt: r.acceptedAt,
         acceptedName: r.acceptedName,
+        firstViewedAt: r.firstViewedAt,
         lastViewedAt: r.lastViewedAt,
+        viewCount: r.viewCount,
         content,
       }
     })
@@ -126,14 +128,14 @@ async function liveByToken(db: Db, token: unknown) {
   return row && row.revokedAt === null ? row : null
 }
 
-/** What the public page shows, or null for an unknown or turned-off link. Records the view. */
-export async function quotePageView(db: Db, token: unknown, opts: { countView?: boolean } = {}) {
+/** What the public page shows, or null for an unknown or turned-off link. Views are recorded by recordQuoteView. */
+export async function quotePageView(db: Db, token: unknown) {
   const row = await liveByToken(db, token)
   if (!row) return null
-  if (opts.countView !== false) await db.update(quotePages).set({ lastViewedAt: new Date() }).where(eq(quotePages.id, row.id))
   const content = JSON.parse(row.contentJson) as QuoteContent
   const company = await db.select({ name: companySettings.name, phone: companySettings.phone, email: companySettings.email }).from(companySettings).where(eq(companySettings.id, 1)).get()
   return {
+    id: row.id,
     company: { name: company?.name ?? 'Turner’s Decks', phone: company?.phone ?? null, email: company?.email ?? null },
     content,
     total: quoteTotal(content),
@@ -244,4 +246,47 @@ export async function acceptQuotePage(db: Db, env: QuoteEnv, input: { t: unknown
     return again?.acceptedAt ? { ok: true as const, acceptedAt: +again.acceptedAt, jobIds: [] as string[] } : { ok: false as const, reason: 'gone' as const }
   }
   return { ok: true as const, acceptedAt: +now, jobIds: jobs.map((j) => j.id) }
+}
+
+/** Link-preview fetchers and crawlers: their requests are not the Homeowner opening the page. */
+export const isPreviewBot = (userAgent: string | null) =>
+  !userAgent || /bot|crawl|spider|preview|facebookexternalhit|slack|whatsapp|telegram|discord|skype|googleimageproxy|curl|wget|python|headless/i.test(userAgent)
+
+/**
+ * The Homeowner opened the page: count it, and the first time, note it on the Lead and text each new-Lead text
+ * recipient ("<name> just opened their estimate"). Callers skip signed-in Staff and preview bots. Returns job ids to kick.
+ */
+export async function recordQuoteView(db: Db, env: QuoteEnv, quotePageId: string, now = new Date()) {
+  const row = await db.select().from(quotePages).where(eq(quotePages.id, quotePageId)).get()
+  if (!row || row.revokedAt) return []
+  if (row.firstViewedAt) {
+    await db.update(quotePages).set({ lastViewedAt: now, viewCount: sql`${quotePages.viewCount} + 1` }).where(eq(quotePages.id, row.id))
+    return []
+  }
+  const [lead, settings] = await Promise.all([db.select().from(leads).where(eq(leads.id, row.leadId)).get(), readCompanySettings(env.DB)])
+  const content = JSON.parse(row.contentJson) as QuoteContent
+  const who = (lead && [lead.firstName, lead.lastName].filter(Boolean).join(' ')) || content.preparedFor
+  const leadUrl = `${env.BETTER_AUTH_URL.replace(/\/$/, '')}/leads/${row.leadId}`
+  const smsText = `${who} just opened their estimate (${usd(quoteTotal(content))}). ${leadUrl}`
+  const phones = (settings.newLeadTextTo ?? settings.ownerMobile ?? '').split(',').map((s) => s.trim()).filter(Boolean)
+  const texting = await textingStatus(db, env)
+  const jobs = texting.ready
+    ? phones.map((to) => enqueueJob(db, { kind: 'sms_owner', dedupeKey: `quote_viewed:${row.id}:${to}`, payload: { to, content: smsText }, envelope: { to: [to], subject: 'Text: estimate opened' } }))
+    : []
+  // Only the first open wins first_viewed_at; the note and texts are deduped on the page id as well.
+  const first = db
+    .update(quotePages)
+    .set({ firstViewedAt: now, lastViewedAt: now, viewCount: sql`${quotePages.viewCount} + 1` })
+    .where(and(eq(quotePages.id, row.id), isNull(quotePages.firstViewedAt)))
+    .returning({ id: quotePages.id })
+  const note = db
+    .insert(leadActivity)
+    .values({ id: crypto.randomUUID(), leadId: row.leadId, kind: 'note', body: 'Opened their estimate on the quote page for the first time.', createdAt: now, dedupeKey: `quote_viewed:${row.id}` })
+    .onConflictDoNothing()
+  const [won] = await db.batch([first, note, ...jobs.map((j) => j.insert)])
+  if (!won.length) {
+    await db.update(quotePages).set({ lastViewedAt: now, viewCount: sql`${quotePages.viewCount} + 1` }).where(eq(quotePages.id, row.id))
+    return []
+  }
+  return jobs.map((j) => j.id)
 }

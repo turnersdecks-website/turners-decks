@@ -839,8 +839,10 @@ export const quotePages = sqliteTable(
     acceptedAt: integer('accepted_at', { mode: 'timestamp_ms' }),
     acceptedName: text('accepted_name'),
     acceptedTotal: real('accepted_total'),
-    /** The last time the page was opened (not counting Staff previews). */
+    /** Opens by the Homeowner: not by signed-in Staff or link-preview bots (quote-pages.server.ts > recordQuoteView). */
     lastViewedAt: integer('last_viewed_at', { mode: 'timestamp_ms' }),
+    firstViewedAt: integer('first_viewed_at', { mode: 'timestamp_ms' }),
+    viewCount: integer('view_count').notNull().default(0),
   },
   (t) => [uniqueIndex('quote_pages_one_live').on(t.leadId).where(sql`${t.revokedAt} is null`)],
 )
