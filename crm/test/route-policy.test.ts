@@ -6,7 +6,7 @@ import { BASE } from './staff'
 
 // PLAN.md > Architecture > Route policy. Everything not listed here is private.
 // Pat's photo pages (GLOSSARY Photo link, Photo home screen): the token in the URL is the credential.
-const PUBLIC_PAGES = ['/sign-in', '/forgot-password', '/reset-password', '/terms', '/privacy', '/p/$token', '/home/$device', '/hp/$device/$linkId']
+const PUBLIC_PAGES = ['/sign-in', '/forgot-password', '/reset-password', '/terms', '/privacy', '/p/$token', '/home/$device', '/hp/$device/$linkId', '/q/$token']
 const PUBLIC_SERVER_ROUTES: Record<string, string[] | '*'> = {
   '/api/auth/$': '*', // Better Auth authorizes its own endpoints
   '/api/public/intake': ['POST', 'OPTIONS'],
@@ -15,6 +15,8 @@ const PUBLIC_SERVER_ROUTES: Record<string, string[] | '*'> = {
   '/api/public/photos': ['POST'],
   '/api/public/photos/done': ['POST'],
   '/api/public/photos/$id': ['GET', 'HEAD'],
+  // A Homeowner's Quote page photos: a live Quote page token is required, and only that page's photos (quote-pages.server.ts).
+  '/api/public/quote-photos/$id': ['GET', 'HEAD'],
   // Quo's webhook (docs/adr/0004-quo-texting.md): the Standard Webhooks signature is the credential.
   '/api/public/quo-webhook': ['POST'],
 }

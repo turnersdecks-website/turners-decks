@@ -24,6 +24,7 @@ import { LINK_STAGES } from '#/lib/photo-vocab'
 import { PROJECT_STEPS, PROJECT_STEP_LABELS } from '#/lib/project-steps'
 import { jobChecklist, moveJobToStep, setChecklistItem } from '#/lib/projects.server'
 import { createPhotoLinkRecord, listPhotoRecords } from '#/lib/photos.server'
+import { listQuotePages, quoteContentSchema, revokeQuotePage, saveQuotePage } from '#/lib/quote-pages.server'
 import {
   LEAD_EDIT_KEYS,
   addActivity,
@@ -686,6 +687,44 @@ function buildServer(env: Env, staff: Staff) {
       annotations: READ,
     },
     (a) => run(() => listPhotoRecords(env.DB, a)),
+  )
+
+  // Quote pages (GLOSSARY Quote page) -------------------------------------------
+
+  server.registerTool(
+    'save_quote_page',
+    {
+      title: 'Save a Quote page',
+      description:
+        "Creates the Lead's Quote page (a private web page the Homeowner opens from a link to see the scope, price, before photos and AI mocks, and tap Accept), " +
+        'or replaces the content of its live one, keeping the same link. Returns the link. Accepting texts the new-Lead text recipients and emails the Owner alert emails ' +
+        "(else the company email). Photo ids must be the Lead's visible photos (list_photos). Money in dollars; the total is the sum of prices.",
+      inputSchema: { leadId: id, content: quoteContentSchema },
+      annotations: WRITE,
+    },
+    (a) => run(() => saveQuotePage(db, { leadId: a.leadId, content: a.content }, staff.id, env.BETTER_AUTH_URL)),
+  )
+
+  server.registerTool(
+    'list_quote_pages',
+    {
+      title: "List a Lead's Quote pages",
+      description: "A Lead's Quote pages with their links, totals, content, whether they are live, when they were last opened, and any acceptance.",
+      inputSchema: { leadId: id },
+      annotations: READ,
+    },
+    (a) => run(() => listQuotePages(db, a.leadId, env.BETTER_AUTH_URL)),
+  )
+
+  server.registerTool(
+    'turn_off_quote_page',
+    {
+      title: 'Turn off a Quote page',
+      description: 'Turns off a Quote page: its link stops working. Nothing is deleted.',
+      inputSchema: { quotePageId: id },
+      annotations: WRITE,
+    },
+    (a) => run(() => revokeQuotePage(db, a.quotePageId)),
   )
 
   server.registerTool(

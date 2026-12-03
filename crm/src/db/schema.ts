@@ -815,3 +815,32 @@ export const crewTime = sqliteTable(
   },
   (t) => [index('crew_time_job_idx').on(t.jobId, t.workDate), index('crew_time_qbo_idx').on(t.qboTxnId)],
 )
+
+// Quote pages (GLOSSARY Quote page): one Lead's Quote as a web page the Homeowner opens from a private link and can
+// accept. The token in the URL is the only credential (as a Photo link). It is kept in plain text, unlike Photo links,
+// so Staff can copy the link again after saving: it only shows a Quote and records an acceptance, it adds nothing to
+// the CRM. One live page per Lead; saving again replaces its content and keeps the link.
+export const quotePages = sqliteTable(
+  'quote_pages',
+  {
+    id: text('id').primaryKey(),
+    leadId: text('lead_id')
+      .notNull()
+      .references(() => leads.id, { onDelete: 'cascade' }),
+    token: text('token').notNull().unique(),
+    /** The page's words, prices and photo ids (QuoteContent in quote-pages.server.ts), validated on save. */
+    contentJson: text('content_json').notNull(),
+    createdBy: text('created_by').references(() => user.id, { onDelete: 'set null' }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+    /** Turned off: the link shows "no longer available". */
+    revokedAt: integer('revoked_at', { mode: 'timestamp_ms' }),
+    /** When the Homeowner tapped Accept, the name they typed, and the total they saw. */
+    acceptedAt: integer('accepted_at', { mode: 'timestamp_ms' }),
+    acceptedName: text('accepted_name'),
+    acceptedTotal: real('accepted_total'),
+    /** The last time the page was opened (not counting Staff previews). */
+    lastViewedAt: integer('last_viewed_at', { mode: 'timestamp_ms' }),
+  },
+  (t) => [uniqueIndex('quote_pages_one_live').on(t.leadId).where(sql`${t.revokedAt} is null`)],
+)

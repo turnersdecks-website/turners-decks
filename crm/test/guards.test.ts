@@ -24,7 +24,13 @@ const serverFns = Object.entries(modules).flatMap(([file, mod]) =>
 )
 
 // Behind Pat's photo pages: they need a working link or home screen token instead, and return null without one.
-const PUBLIC_SERVER_FNS = ['/src/lib/photos.functions.ts#getPhotoRequest', '/src/lib/photos.functions.ts#getPhotoHome']
+const PUBLIC_SERVER_FNS = [
+  '/src/lib/photos.functions.ts#getPhotoRequest',
+  '/src/lib/photos.functions.ts#getPhotoHome',
+  // The Homeowner's Quote page (GLOSSARY Quote page): a live Quote page token instead.
+  '/src/lib/quote-pages.functions.ts#getQuotePage',
+  '/src/lib/quote-pages.functions.ts#acceptQuote',
+]
 
 describe('every server function enforces requireStaff', () => {
   it('finds every createServerFn in src/ (none unexported)', () => {
