@@ -42,6 +42,11 @@ export const quoteContentSchema = z.object({
   afterPhotoIds: z.array(photoId).max(8).default([]),
   /** Under the "after" pictures when they are AI mocks. */
   mockNote: line(600).optional(),
+  /** The manufacturer warranty for this job's materials (e.g. Trex Select's), shown in the warranty block. */
+  materialWarranty: line(400).optional(),
+  /** The standard reviews and warranty blocks (quote-page-standard.ts) show unless turned off. */
+  showReviews: z.boolean().default(true),
+  showWarranty: z.boolean().default(true),
   financingUrl: z.string().url().max(300).optional(),
   validDays: z.number().int().min(1).max(365).optional(),
 })

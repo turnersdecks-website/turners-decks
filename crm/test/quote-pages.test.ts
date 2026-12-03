@@ -75,6 +75,8 @@ describe('the Homeowner page', () => {
     expect(html).toContain('Trex Select composite decking')
     expect(html).toContain('$26,150')
     expect(html).toContain('noindex')
+    expect(html).toContain('12-month workmanship warranty')
+    expect(html).toContain('Read all our reviews')
 
     const view = await serverFnResult(await callServerFn(getQuotePage, undefined, { t: 'not-a-real-token-but-long-enough' }))
     expect(view).toBeNull()

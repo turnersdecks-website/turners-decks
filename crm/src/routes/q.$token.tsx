@@ -1,6 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useState } from 'react'
 import { acceptQuote, getQuotePage } from '#/lib/quote-pages.functions'
+import { DEFAULT_MATERIAL_WARRANTY, QUOTE_PAGE_REVIEWS, REVIEWS_URL, WARRANTY_URL, WORKMANSHIP_WARRANTY } from '#/lib/quote-page-standard'
 
 // Public page (PLAN.md > Route policy; GLOSSARY Quote page): a Homeowner's Quote, opened from the private link Staff
 // send. The token in the URL is the only credential. Always light, in the website's colors, whatever the CRM theme.
@@ -162,6 +163,43 @@ function QuotePage() {
                 </div>
               ))}
             </div>
+          </Card>
+        )}
+
+        {c.showWarranty !== false && (
+          <Card>
+            <H2>Your warranty</H2>
+            <div className="space-y-4">
+              <div>
+                <h3 className="font-semibold" style={{ color: NAVY }}>{WORKMANSHIP_WARRANTY.title}</h3>
+                <p className="mt-1 text-[15px] leading-relaxed">{WORKMANSHIP_WARRANTY.body}</p>
+              </div>
+              <div>
+                <h3 className="font-semibold" style={{ color: NAVY }}>Manufacturer warranty on your materials</h3>
+                <p className="mt-1 text-[15px] leading-relaxed">{c.materialWarranty ?? DEFAULT_MATERIAL_WARRANTY}</p>
+              </div>
+            </div>
+            <a href={WARRANTY_URL} target="_blank" rel="noopener noreferrer" className="mt-4 inline-block text-sm font-semibold underline underline-offset-4" style={{ color: NAVY }}>
+              More about our warranty
+            </a>
+          </Card>
+        )}
+
+        {c.showReviews !== false && (
+          <Card>
+            <H2>What our customers say</H2>
+            <div className="space-y-4">
+              {QUOTE_PAGE_REVIEWS.map((r) => (
+                <figure key={r.name} className="rounded-lg bg-[#f4f5f8] p-4">
+                  <p className="text-[#d1a648]" aria-label="5 out of 5 stars">★★★★★</p>
+                  <blockquote className="mt-1 text-[15px] leading-relaxed">“{r.text}”</blockquote>
+                  <figcaption className="mt-2 text-sm font-semibold" style={{ color: NAVY }}>{r.name}, Google review</figcaption>
+                </figure>
+              ))}
+            </div>
+            <a href={REVIEWS_URL} target="_blank" rel="noopener noreferrer" className="mt-4 inline-block text-sm font-semibold underline underline-offset-4" style={{ color: NAVY }}>
+              Read all our reviews
+            </a>
           </Card>
         )}
 
